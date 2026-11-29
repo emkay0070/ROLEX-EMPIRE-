@@ -183,14 +183,15 @@ Players run 60-second roadside shifts (`SHIFT_DURATION_SEC = 60`):
 - **Implemented & Pushed (`1c5e96a`):** Milestone 2 structured IndexedDB persistence (`IndexedDbStore.ts`, `SaveSystem.ts`, `GameView.tsx`, `HomePage.tsx`, `types/game.ts`).
 - **Implemented & Pushed (`06148ca`):** Milestone 3 Private Owner's Dashboard at `/owner` (`OwnerDashboardPage.tsx`, `SaveSystem.ts`, `App.tsx`, `HomePage.tsx`, `SiteLayout.tsx`).
 - **Implemented & Pushed (`d9efb4f`):** `public/assets/models/` drop-in GLB directory (`manifest.json`, `README.md`, 44 slots) + `AssetManager` / `StallBuilder` / `DistrictManager` / `TrafficSystem` wiring + **3D Models** tab in `OwnerDashboardPage.tsx`.
-- **Implemented (Vendor Craft & Auto Action Camera):** Articulated primary Rolex Vendor (`char_vendor`) standing behind counter, live dough rolling, colored veggie chopping on board, egg cracking & whisking in stainless `kikopo` cup, colored omelette flecks on `tava`, kraft paper wrapping rotation, and toggleable `Auto` action close-up camera in `RolexGameEngine.ts`, `StallBuilder.ts`, `GameView.tsx`, and `GameHUD.tsx` (yields automatically on OrbitControls drag).
+- **Implemented & Pushed (`4522f15`):** Articulated primary Rolex Vendor (`char_vendor`) standing behind counter, live dough rolling, colored veggie chopping on board, egg cracking & whisking in stainless `kikopo` cup, colored omelette flecks on `tava`, kraft paper wrapping rotation, and toggleable `Auto` action close-up camera.
+- **Implemented (Build-Time Static Prerendering & Content Expansion):** Added `src/data/seoRoutes.ts`, `src/entry-server.tsx`, `scripts/prerender.mjs`, `hydrateRoot` support in `src/main.tsx`, SSR-safe `HomePage.tsx` / `SiteLayout.tsx` / `App.tsx`, explicit static rewrites in `vercel.json`, `Mediapartners-Google` + `Disallow: /owner` in `robots.txt`, and expanded factual content + `IndexedDB` privacy disclosure across all 5 informational pages.
 - **Deferred:** Supabase, authentication, RLS, cloud sync (explicitly out of scope unless requested later). Post-review AdSense interstitial/shift-end evaluation kept paused until Google AdSense review completes.
 
 ---
 
 ## 14. Current Priority & Immediate Next Tasks
 
-1. Test the new vendor animations & Auto Action Camera live on `/play` across desktop & mobile after Vercel deploy.
+1. Deploy the static prerender build to Vercel and verify live responses without JavaScript across `/`, `/how-to-play`, `/about`, `/privacy-policy`, `/contact`, `/play`, `/ads.txt`, `/robots.txt`, and `/sitemap.xml`.
 2. Drop collected `.glb` files into `public/assets/models/<folder>/`, set `"enabled": true` in `public/assets/models/manifest.json`, and inspect them on `/play` and `/owner` -> **3D Models**.
 3. Keep AdSense configuration untouched until review completes, and keep Supabase / cloud synchronization deferred until explicitly authorized.
 

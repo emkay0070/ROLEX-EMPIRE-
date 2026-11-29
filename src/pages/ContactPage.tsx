@@ -69,10 +69,11 @@ export const ContactPage: React.FC = () => {
           )}
 
           <div className="p-6 rounded-2xl bg-[#1a1613] border border-white/10 space-y-2">
-            <h2 className="font-display text-base font-bold text-[#f7f3eb]">Feedback Helps V2</h2>
+            <h2 className="font-display text-base font-bold text-[#f7f3eb]">Support &amp; Feedback</h2>
             <p className="text-xs text-[#bfb5a8] leading-relaxed">
-              We review player feedback from Version 1.0 to prioritize new Kampala street locations,
-              mobile performance improvements, and recipe expansions.
+              We review player feedback from Version 1.0 to prioritize Kampala street location
+              expansions, mobile browser performance, and recipe additions. For bug reports, please
+              mention your device model, browser, and whether WebGL 3D loaded properly.
             </p>
           </div>
         </div>

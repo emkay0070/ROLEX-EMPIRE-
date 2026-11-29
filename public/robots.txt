@@ -1,4 +1,12 @@
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+Disallow: /owner
+
 User-agent: *
 Allow: /
+Disallow: /owner
 
 Sitemap: https://rolex-empire.vercel.app/sitemap.xml

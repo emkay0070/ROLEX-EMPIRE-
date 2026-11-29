@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AppRoute, SiteLayout } from './components/SiteLayout';
+import { ROUTE_SEO } from './data/seoRoutes';
 import { HomePage } from './pages/HomePage';
 import { HowToPlayPage } from './pages/HowToPlayPage';
 import { AboutPage } from './pages/AboutPage';
@@ -24,17 +25,7 @@ const VALID_ROUTES = new Set<AppRoute>([
   '/contact',
 ]);
 
-const ROUTE_TITLES: Record<AppRoute, string> = {
-  '/': 'Rolex Empire — 3D Ugandan Street-Food Simulation',
-  '/play': 'Play Rolex Empire — Kireka Roadside Stall',
-  '/owner': "Owner's Ledger — Rolex Empire",
-  '/how-to-play': 'How to Play — Rolex Empire',
-  '/about': 'About — Rolex Empire',
-  '/privacy-policy': 'Privacy Policy — Rolex Empire',
-  '/contact': 'Contact — Rolex Empire',
-};
-
-function parseRoute(pathname: string): AppRoute {
+export function parseRoute(pathname: string): AppRoute {
   const normalized = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   if (VALID_ROUTES.has(normalized as AppRoute)) {
     return normalized as AppRoute;
@@ -42,15 +33,27 @@ function parseRoute(pathname: string): AppRoute {
   return '/';
 }
 
-export default function App() {
-  const [route, setRoute] = useState<AppRoute>(() => parseRoute(window.location.pathname));
+interface AppProps {
+  initialRoute?: AppRoute;
+}
+
+export default function App({ initialRoute }: AppProps) {
+  const [route, setRoute] = useState<AppRoute>(() => {
+    if (initialRoute) return initialRoute;
+    if (typeof window !== 'undefined') {
+      return parseRoute(window.location.pathname);
+    }
+    return '/';
+  });
 
   const navigate = useCallback((nextRoute: AppRoute) => {
-    if (window.location.pathname !== nextRoute) {
-      window.history.pushState({}, '', nextRoute);
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname !== nextRoute) {
+        window.history.pushState({}, '', nextRoute);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
     setRoute(nextRoute);
-    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   useEffect(() => {
@@ -62,12 +65,32 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[route];
-    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    const meta = ROUTE_SEO[route];
+    document.title = meta.title;
+
     const fullUrl = window.location.origin + (route === '/' ? '/' : route);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = fullUrl;
-    if (ogUrl) ogUrl.content = fullUrl;
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.content = content;
+    };
+
+    setMeta('meta[name="description"]', meta.description);
+    setMeta('meta[property="og:title"]', meta.title);
+    setMeta('meta[property="og:description"]', meta.description);
+    setMeta('meta[property="og:url"]', fullUrl);
+    setMeta('meta[name="twitter:title"]', meta.title);
+    setMeta('meta[name="twitter:description"]', meta.description);
+
+    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.name = 'robots';
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.content = meta.robots;
   }, [route]);
 
   if (route === '/play') {

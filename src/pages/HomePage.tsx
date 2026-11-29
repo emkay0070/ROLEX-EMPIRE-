@@ -1,18 +1,36 @@
 import React, { useEffect, useState } from 'react';
-import { Play, BookOpen, Flame, Coins, TrendingUp } from 'lucide-react';
+import { Play, BookOpen, Flame, Coins, TrendingUp, MapPin, Utensils } from 'lucide-react';
 import { AppRoute } from '../components/SiteLayout';
 import { AdBannerSlot } from '../components/AdBannerSlot';
 import { hydrateSaveDataAsync, loadSaveData } from '../engine/SaveSystem';
 import { getTierForLevel } from '../data/upgrades';
+import { INGREDIENTS, ROLEX_RECIPES } from '../data/recipes';
+import { SaveData } from '../types/game';
 
 interface HomePageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
+const DEFAULT_SSR_SAVE: SaveData = {
+  cashUgx: 5000,
+  totalLifetimeUgx: 0,
+  xp: 0,
+  level: 1,
+  shiftCount: 0,
+  ordersCompletedTotal: 0,
+  satisfactionRating: 82,
+  upgrades: {},
+  employeeHired: false,
+  bestShiftProfitUgx: 0,
+  soundMuted: false,
+};
+
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
-  const [save, setSave] = useState(() => loadSaveData());
+  // Use deterministic defaults during initial SSR + hydration, then sync localStorage / IndexedDB
+  const [save, setSave] = useState<SaveData>(DEFAULT_SSR_SAVE);
 
   useEffect(() => {
+    setSave(loadSaveData());
     let active = true;
     void hydrateSaveDataAsync().then((hydrated) => {
       if (active) setSave(hydrated);
@@ -40,10 +58,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             Build Kampala&apos;s Finest Rolex Empire
           </h1>
           <p className="text-base sm:text-lg text-[#cfc6ba] leading-relaxed max-w-2xl">
-            Step behind a roadside charcoal <em>sigiri</em> in the streets of Kampala. Press and
-            grill golden chapatis on a cast-iron <em>tava</em>, crack farm eggs with fresh
-            Katungulu onions and Nyanya tomatoes, roll each Rolex tightly in kraft paper, and serve
-            hungry street crowds before their patience runs out.
+            Step behind a roadside charcoal <em>sigiri</em> along the Kampala&ndash;Jinja Highway at
+            Kireka. Roll fresh dough, grill golden chapatis on a cast-iron <em>tava</em>, crack
+            farm eggs with chopped Katungulu onions and Nyanya tomatoes, wrap each hot Rolex in
+            kraft paper, and serve hungry street crowds before their patience runs out.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -134,8 +152,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           What Makes Rolex Empire Authentic
         </h2>
         <p className="text-sm text-[#b8afa3] mt-2 max-w-2xl">
-          Inspired by Uganda&apos;s iconic street-food culture, every shift tests your timing on the
-          pan, order accuracy, and reinvestment decisions.
+          Inspired by Uganda&apos;s iconic street-food culture, every 60-second shift tests your
+          timing on the pan, recipe accuracy, and UGX reinvestment decisions.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
@@ -145,9 +163,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               01. Skill-Based Tava Cooking
             </h3>
             <p className="text-sm text-[#bfb5a8] leading-relaxed">
-              Every Rolex starts with blistering a fresh chapati on the cast-iron pan, cracking the
-              exact egg count, tossing in chopped red onions, tomatoes, cabbage, beef, or avocado,
-              and rolling tightly at peak golden heat.
+              Watch your street chef roll dough on the wooden prep board, blister a fresh chapati on
+              the cast-iron pan, crack 1 to 3 eggs into the metal mixing cup, chop red onions,
+              tomatoes, cabbage, beef, or avocado, and wrap the Rolex tightly at peak golden heat.
             </p>
           </div>
 
@@ -157,21 +175,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               02. 60-Second Kampala Rush Shifts
             </h3>
             <p className="text-sm text-[#bfb5a8] leading-relaxed">
-              Serve boda-boda riders, Makerere students, market mamas, and office workers during
-              intense 60-second rushes. Fast, accurate service earns generous UGX tips and keeps
-              stall satisfaction high.
+              Serve boda-boda riders, students, market traders, office workers, and food critics
+              during busy 60-second rushes. Fast, accurate service earns generous UGX tips and keeps
+              your stall satisfaction rating high.
             </p>
           </div>
 
           <div className="p-6 rounded-2xl bg-[#1a1613] border border-white/10 space-y-2.5">
             <TrendingUp className="w-5 h-5 text-emerald-400" />
             <h3 className="font-display text-lg font-bold text-[#f7f3eb]">
-              03. Grow From Stall to Bistro
+              03. Grow From Kireka to Flagship Bistro
             </h3>
             <p className="text-sm text-[#bfb5a8] leading-relaxed">
               Reinvest your Ugandan Shillings into heavy cast-iron tavas, dual-ring gas burners,
-              Nakasero spice racks, expanded canopies, and Assistant Chef Juma as you climb from
-              Makerere Kivulu to a flagship Kampala restaurant.
+              Nakasero produce &amp; spice racks, expanded canopies, and Assistant Chef Juma as you
+              advance from Kireka along Jinja Road through Wandegeya, Ntinda, and Nakasero.
             </p>
           </div>
         </div>
@@ -180,17 +198,70 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       {/* Non-intrusive AdSense Zone (separated from gameplay and primary buttons) */}
       <AdBannerSlot slotId={import.meta.env.VITE_ADSENSE_HOME_SLOT as string | undefined} />
 
+      {/* Authentic Kireka Street Setting + Menu Highlights */}
+      <section className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-6 p-6 sm:p-8 rounded-2xl bg-[#1a1613] border border-white/10 space-y-3">
+          <div className="flex items-center gap-2 text-[#f59e0b]">
+            <MapPin className="w-4 h-4" />
+            <h2 className="font-display text-xl font-bold text-[#f7f3eb]">
+              Set in Kireka Along Jinja Road
+            </h2>
+          </div>
+          <p className="text-sm text-[#c7bdb1] leading-relaxed">
+            Your starting stall faces the busy Kampala&ndash;Jinja Highway corridor in Kireka, Kira
+            Municipality. Surrounded by concrete drainage channels, interlocking paver walkways, a
+            nearby boda-boda and matatu taxi stage, market produce stalls, Uganda Railways track
+            reserve, and neighboring dukas, the 3D scene captures everyday Ugandan street commerce.
+          </p>
+          <p className="text-sm text-[#bfb5a8] leading-relaxed">
+            Every shift logs your revenue, tips, ingredient costs (500 UGX per served order), and
+            customer mix locally so you can inspect profit trends in the built-in Owner&apos;s
+            Ledger.
+          </p>
+        </div>
+
+        <div className="lg:col-span-6 p-6 sm:p-8 rounded-2xl bg-[#1a1613] border border-white/10 space-y-3">
+          <div className="flex items-center gap-2 text-[#fcdc04]">
+            <Utensils className="w-4 h-4" />
+            <h2 className="font-display text-xl font-bold text-[#f7f3eb]">
+              Six Authentic Kampala Rolex Recipes
+            </h2>
+          </div>
+          <p className="text-sm text-[#c7bdb1] leading-relaxed">
+            Unlock progressively richer street recipes as you level up from a roadside stall to a
+            Kampala bistro:
+          </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#cfc6ba]">
+            {ROLEX_RECIPES.map((recipe) => (
+              <li
+                key={recipe.id}
+                className="px-3 py-2 rounded-lg bg-[#221d18] border border-white/8 flex items-center justify-between gap-2"
+              >
+                <span className="font-semibold text-[#f7f3eb] truncate">{recipe.name}</span>
+                <span className="font-mono-tabular text-[#fcdc04] shrink-0">
+                  {recipe.basePriceUgx.toLocaleString()} UGX
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-[#9c9286]">
+            Ingredients include {Object.values(INGREDIENTS).map((i) => `${i.name} (${i.lugandaHint})`).join(', ')}.
+          </p>
+        </div>
+      </section>
+
       {/* Cultural Context Section for Visitors & Search Engines */}
-      <section className="mt-10 p-6 sm:p-8 rounded-2xl bg-[#1a1613] border border-white/10 space-y-3">
+      <section className="mt-6 p-6 sm:p-8 rounded-2xl bg-[#1a1613] border border-white/10 space-y-3">
         <h2 className="font-display text-xl font-bold text-[#f7f3eb]">
           What is a Ugandan Rolex?
         </h2>
         <p className="text-sm text-[#c7bdb1] leading-relaxed">
-          In Uganda, a &ldquo;Rolex&rdquo; has nothing to do with wristwatches — the name comes from
-          <strong> &ldquo;rolled eggs.&rdquo;</strong> Vendors fry a savoury vegetable omelette with
-          red onions (<em>katungulu</em>), tomatoes (<em>nyanya</em>), and shredded cabbage (
-          <em>emboga</em>), then bond it onto a hot pan-fried chapati and roll it up in paper for an
-          affordable, filling meal enjoyed morning, noon, and night across Kampala.
+          In Uganda, a &ldquo;Rolex&rdquo; has nothing to do with wristwatches &mdash; the name comes
+          from <strong>&ldquo;rolled eggs.&rdquo;</strong> Street chefs fry a savoury vegetable
+          omelette with red onions (<em>katungulu</em>), tomatoes (<em>nyanya</em>), and shredded
+          cabbage (<em>emboga</em>), bond it onto a hot pan-grilled chapati, and roll it tightly in
+          brown kraft paper for an affordable, filling meal enjoyed morning, noon, and night across
+          Kampala.
         </p>
       </section>
     </div>

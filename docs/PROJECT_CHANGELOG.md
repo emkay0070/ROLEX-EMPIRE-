@@ -6,6 +6,22 @@ All notable planning, research, architecture, asset, and code changes for **ROLE
 
 ---
 
+## [2026-11-29 (Update 8)] — Build-Time Static Prerendering, Content Expansion & Vercel Routing
+
+- **Milestone / Task:** AdSense Readiness & Crawler Accessibility — Static Prerendering + Authentic Editorial Content + Vercel/Crawler Verification
+- **What Changed:**
+  - Created `src/data/seoRoutes.ts`, `src/entry-server.tsx`, and `scripts/prerender.mjs`; updated `package.json` `build` script (`vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs`) to generate full static HTML with route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, OpenGraph/Twitter tags, `robots` directive, and JSON-LD for `/`, `/how-to-play`, `/about`, `/privacy-policy`, and `/contact`.
+  - Updated `src/main.tsx` to use `hydrateRoot` on the 5 prerendered informational routes while keeping `/play` and `/owner` on `createRoot`.
+  - Updated `src/App.tsx`, `src/components/SiteLayout.tsx`, and `src/pages/HomePage.tsx` for deterministic SSR hydration (deferring `localStorage` and `IndexedDB` reads to `useEffect` and syncing dynamic `<head>` SEO/robots tags).
+  - Expanded informational pages using 100% factual implemented mechanics: fixed stale Makerere Kivulu mention on `HomePage.tsx` to Kireka along Jinja Road + added Kireka setting & 6-recipe preview; added full UGX recipe pricing table, 5 customer types, Auto Camera controls, and upgrade list to `HowToPlayPage.tsx`; expanded `AboutPage.tsx` with original concept & Kireka street detail; updated `PrivacyPolicyPage.tsx` to disclose both `localStorage` (`rolex_empire_save_v1`) and `IndexedDB` (`rolex_empire_db`); refined `ContactPage.tsx`.
+  - Updated `vercel.json` to serve `/how-to-play/index.html`, `/about/index.html`, `/privacy-policy/index.html`, and `/contact/index.html` directly before the SPA `/index.html` fallback; updated `public/robots.txt` (`Mediapartners-Google` allow + `Disallow: /owner`) and `public/sitemap.xml` (`lastmod` + `changefreq`).
+  - Protected `public/ads.txt`, `index.html` AdSense tags (`ca-pub-8832384771899504`), and all 3D gameplay engine files (`src/engine/*`, `GameView.tsx`, `GameHUD.tsx`, `recipes.ts`, `upgrades.ts`) without modification.
+- **Files / Systems Affected:** `src/data/seoRoutes.ts`, `src/entry-server.tsx`, `scripts/prerender.mjs`, `src/main.tsx`, `src/App.tsx`, `src/components/SiteLayout.tsx`, `src/pages/{HomePage.tsx,HowToPlayPage.tsx,AboutPage.tsx,PrivacyPolicyPage.tsx,ContactPage.tsx}`, `package.json`, `vercel.json`, `public/{robots.txt,sitemap.xml}`, `docs/`.
+- **What Was Tested:** Pending final `tsc --noEmit`, production `npm run build` + prerendered HTML output inspection.
+- **Next Recommended Action:** Push/deploy to Vercel and verify all 5 prerendered URLs + `/play`, `/ads.txt`, `/robots.txt`, and `/sitemap.xml` against the live domain before AdSense resubmission.
+
+---
+
 ## [2026-11-24 (Update 7)] — Live Rolex Vendor, Cooking Process Craft Animations & Auto Action Camera
 
 - **Milestone / Task:** Gameplay Immersion Upgrade — Visible Articulated Vendor + Close-Up Cooking Craft Camera

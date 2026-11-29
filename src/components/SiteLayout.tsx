@@ -162,7 +162,7 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({
           </div>
         </div>
         <div className="border-t border-white/5 py-4 px-4 sm:px-6 max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#8c8378]">
-          <span>&copy; {new Date().getFullYear()} Rolex Empire. Version 1.0 Web Release.</span>
+          <span>&copy; 2026 Rolex Empire. Version 1.0 Web Release.</span>
           <span>Game progress is saved locally in your browser.</span>
         </div>
       </footer>
