@@ -1,13 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App, { parseRoute } from './App.tsx';
-import { PRERENDER_ROUTES } from './data/seoRoutes';
+import { PRERENDER_ROUTES, HYDRATE_ROUTES } from './data/seoRoutes';
 import './index.css';
 
 const rootEl = document.getElementById('root')!;
 const currentRoute = parseRoute(window.location.pathname);
-const isPrerenderedPage =
-  rootEl.hasChildNodes() && PRERENDER_ROUTES.includes(currentRoute);
+const isHydratablePage =
+  rootEl.hasChildNodes() &&
+  PRERENDER_ROUTES.includes(currentRoute) &&
+  HYDRATE_ROUTES.includes(currentRoute);
 
 const appTree = (
   <StrictMode>
@@ -15,7 +17,7 @@ const appTree = (
   </StrictMode>
 );
 
-if (isPrerenderedPage) {
+if (isHydratablePage) {
   hydrateRoot(rootEl, appTree);
 } else {
   createRoot(rootEl).render(appTree);

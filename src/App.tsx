@@ -97,12 +97,36 @@ export default function App({ initialRoute }: AppProps) {
     return (
       <Suspense
         fallback={
-          <div className="fixed inset-0 flex flex-col items-center justify-center bg-[#14110f] text-[#f7f3eb] p-6">
-            <p className="font-display text-2xl font-extrabold text-[#fcdc04]">Rolex Empire</p>
-            <p className="text-sm text-[#c7bdb1] mt-2">
-              Preparing your Kireka roadside stall...
-            </p>
-          </div>
+          <main className="min-h-screen flex flex-col items-center justify-center bg-[#14110f] text-[#f7f3eb] p-6">
+            <div className="max-w-xl w-full rounded-2xl bg-[#1b1714] border border-white/12 p-6 sm:p-8 space-y-4">
+              <p className="text-xs font-semibold text-[#f59e0b]">
+                Kireka Roadside Stall · Kampala&ndash;Jinja Highway
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#fcdc04]">
+                Play Rolex Empire in 3D
+              </h1>
+              <p className="text-sm text-[#cfc6ba] leading-relaxed">
+                Preparing your Kireka roadside stall. Step behind the charcoal <em>sigiri</em> to
+                roll fresh dough, blister golden chapatis on the cast-iron <em>tava</em>, crack 1 to
+                3 eggs into the mixing cup, chop red onions, tomatoes, cabbage, green pepper, beef,
+                or avocado, wrap hot Rolex in kraft paper, and serve Kampala street customers during
+                60-second rush shifts.
+              </p>
+              <ul className="text-xs text-[#b8afa3] space-y-1.5 border-t border-white/10 pt-3">
+                <li>
+                  <strong>Controls:</strong> Click or tap 3D stations or bottom kitchen buttons, use
+                  Spacebar for timed steps, and drag to orbit around the stall.
+                </li>
+                <li>
+                  <strong>Progression:</strong> Earn UGX sales and tips to unlock Heavy Cast-Iron
+                  Tavas, Dual-Ring Gas Burners, Spice Racks, Canopies, and Assistant Chef Juma.
+                </li>
+              </ul>
+              <p className="text-xs font-semibold text-[#f59e0b] pt-1">
+                Preparing your Kireka roadside stall...
+              </p>
+            </div>
+          </main>
         }
       >
         <LazyGameView onNavigate={navigate} />

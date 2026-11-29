@@ -5,6 +5,14 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/play",
+      "destination": "/play/index.html"
+    },
+    {
+      "source": "/play/",
+      "destination": "/play/index.html"
+    },
+    {
       "source": "/how-to-play",
       "destination": "/how-to-play/index.html"
     },

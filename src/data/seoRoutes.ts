@@ -13,6 +13,15 @@ export interface RouteSeoMeta {
 
 export const PRERENDER_ROUTES: AppRoute[] = [
   '/',
+  '/play',
+  '/how-to-play',
+  '/about',
+  '/privacy-policy',
+  '/contact',
+];
+
+export const HYDRATE_ROUTES: AppRoute[] = [
+  '/',
   '/how-to-play',
   '/about',
   '/privacy-policy',
@@ -127,9 +136,9 @@ export const ROUTE_SEO: Record<AppRoute, RouteSeoMeta> = {
   },
   '/play': {
     route: '/play',
-    title: 'Play Rolex Empire — Kireka Roadside Stall',
+    title: 'Play Rolex Empire — 3D Kampala Street-Food Game',
     description:
-      'Play Rolex Empire directly in your browser. Cook chapati and eggs in 3D at your Kireka stall along Kampala-Jinja Highway.',
+      'Play Rolex Empire in 3D at Kireka along Jinja Road. Grill chapatis, crack eggs, chop fresh fillings, wrap hot Rolex in kraft paper, and serve.',
     canonicalUrl: `${SITE_ORIGIN}/play`,
     robots: 'index, follow',
     jsonLd: {
@@ -137,6 +146,16 @@ export const ROUTE_SEO: Record<AppRoute, RouteSeoMeta> = {
       '@type': 'VideoGame',
       name: 'Rolex Empire',
       url: `${SITE_ORIGIN}/play`,
+      genre: 'Business Simulation',
+      applicationCategory: 'Game',
+      operatingSystem: 'Web Browser',
+      description:
+        'Interactive 3D Ugandan Rolex street-food simulation set at Kireka along the Kampala-Jinja Highway. Work 60-second shifts, serve street customers, earn UGX, and upgrade your stall.',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
     },
   },
   '/owner': {
