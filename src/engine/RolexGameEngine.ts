@@ -14,6 +14,15 @@ import {
   disposeCustomerVisual,
   updateCustomerVisuals,
 } from './CustomerSystem';
+import {
+  buildUgandanMalePedestrianRig,
+  CharacterAssetBank,
+  CharacterRigHandle,
+  createSharedCharacterAssets,
+  disposeCharacterRig,
+  resolveCharacterRigHandle,
+  updateCharacterRigPose,
+} from './CharacterRig';
 
 export type CookingActionKind =
   | 'roll_dough'
@@ -93,6 +102,8 @@ export class RolexGameEngine {
   private district: DistrictHandle | null = null;
   private trafficSystem: TrafficSystem | null = null;
   private customerVisuals: CustomerVisual[] = [];
+  private characterAssets: CharacterAssetBank | null = null;
+  private demoPedestrian: CharacterRigHandle | null = null;
 
   private activeCameraGoal: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
   private queuedCameraGoal: { focus: CameraFocusTarget; delay: number } | null = null;
@@ -134,9 +145,9 @@ export class RolexGameEngine {
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    const skyColor = new THREE.Color(0xdce8f5);
+    const skyColor = new THREE.Color(0xbce0fa);
     this.scene.background = skyColor;
-    this.scene.fog = new THREE.FogExp2(0xdce8f5, 0.012);
+    this.scene.fog = new THREE.FogExp2(0xbce0fa, 0.0082);
 
     this.camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 180);
     this.camera.position.copy(CAMERA_TARGETS.overview.pos);
@@ -175,18 +186,18 @@ export class RolexGameEngine {
     this.scene.environment = envTex;
     pmremGenerator.dispose();
 
-    // Kampala warm afternoon sun key light + cool sky/laterite ground hemisphere fill
-    const hemi = new THREE.HemisphereLight(0xbae6fd, 0x8b4a2b, 0.85);
+    // Kampala warm sunny equatorial key light + crisp sky/laterite ground hemisphere fill
+    const hemi = new THREE.HemisphereLight(0x87ceeb, 0x925130, 0.92);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff0d4, 2.2);
-    sun.position.set(7.5, 12.5, 8.5);
+    const sun = new THREE.DirectionalLight(0xfff1d4, 2.35);
+    sun.position.set(8.5, 14.0, 9.0);
     sun.castShadow = !this.isSoftwareGl;
     sun.shadow.mapSize.width = 1024;
     sun.shadow.mapSize.height = 1024;
     sun.shadow.camera.near = 1;
-    sun.shadow.camera.far = 36;
-    const d = 10.5;
+    sun.shadow.camera.far = 38;
+    const d = 12.0;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
@@ -196,7 +207,7 @@ export class RolexGameEngine {
     this.scene.add(sun);
 
     // Subtle cool rim light separating stall silhouette from Kireka shopfronts
-    const rim = new THREE.DirectionalLight(0x93c5fd, 0.48);
+    const rim = new THREE.DirectionalLight(0x93c5fd, 0.5);
     rim.position.set(-6, 5, -7);
     this.scene.add(rim);
   }
@@ -209,6 +220,18 @@ export class RolexGameEngine {
     this.textures = createProceduralTextures(maxAniso);
     Object.values(this.textures).forEach((t) => this.assetManager.trackTexture(t));
 
+    // Sunlit Ugandan sky dome with soft cumulus clouds
+    const skyDomeGeo = new THREE.SphereGeometry(130, 20, 12);
+    const skyDomeMat = new THREE.MeshBasicMaterial({
+      map: this.textures.skyDome,
+      side: THREE.BackSide,
+      fog: false,
+      depthWrite: false,
+    });
+    const skyDomeMesh = new THREE.Mesh(skyDomeGeo, skyDomeMat);
+    skyDomeMesh.name = 'kireka_sky_dome';
+    this.scene.add(skyDomeMesh);
+
     this.district = await buildKirekaDistrict(this.assetManager, this.textures);
     this.scene.add(this.district.root);
 
@@ -218,6 +241,27 @@ export class RolexGameEngine {
 
     this.stallRig = await buildKampalaRolexStall(this.assetManager, this.textures);
     this.scene.add(this.stallRig.root);
+
+    // Phase 3.1 Character Visual Foundation: ONE demonstration Ugandan adult male pedestrian
+    this.characterAssets = createSharedCharacterAssets(this.textures);
+    const demoCharObj = await this.assetManager.loadOrBuild('char_ped_male_casual', () => {
+      return buildUgandanMalePedestrianRig(this.characterAssets!).root;
+    });
+    this.demoPedestrian = resolveCharacterRigHandle(demoCharObj);
+    this.demoPedestrian.root.position.set(2.05, 0.018, 1.88);
+    this.demoPedestrian.root.rotation.y = -0.24;
+    const pedShadowGeo = new THREE.PlaneGeometry(0.62, 0.62);
+    const pedShadowMat = new THREE.MeshBasicMaterial({
+      map: this.textures.contactShadow,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    });
+    const pedShadow = new THREE.Mesh(pedShadowGeo, pedShadowMat);
+    pedShadow.rotation.x = -Math.PI / 2;
+    pedShadow.position.y = 0.003;
+    this.demoPedestrian.root.add(pedShadow);
+    this.scene.add(this.demoPedestrian.root);
 
     if (!this.isSoftwareGl) {
       this.renderer.compile(this.scene, this.camera);
@@ -806,6 +850,39 @@ export class RolexGameEngine {
       // Animate Kireka street traffic & market pedestrians
       this.trafficSystem?.update(dt, elapsed);
 
+      // Animate Phase 3.1 demonstration adult male pedestrian (alternating idle & walk on frontage pavers)
+      if (this.demoPedestrian) {
+        const cycle = elapsed % 14;
+        let targetX = 2.05;
+        let targetYaw = -0.24;
+        let mode: 'idle' | 'walk' = 'idle';
+
+        if (cycle >= 4.5 && cycle < 7.0) {
+          const t = (cycle - 4.5) / 2.5;
+          targetX = THREE.MathUtils.lerp(2.05, 3.25, t);
+          targetYaw = Math.PI * 0.42;
+          mode = 'walk';
+        } else if (cycle >= 7.0 && cycle < 11.5) {
+          targetX = 3.25;
+          targetYaw = -0.28;
+          mode = 'idle';
+        } else if (cycle >= 11.5) {
+          const t = (cycle - 11.5) / 2.5;
+          targetX = THREE.MathUtils.lerp(3.25, 2.05, t);
+          targetYaw = -Math.PI * 0.42;
+          mode = 'walk';
+        }
+
+        this.demoPedestrian.root.position.x = targetX;
+        this.demoPedestrian.root.rotation.y = THREE.MathUtils.damp(
+          this.demoPedestrian.root.rotation.y,
+          targetYaw,
+          7,
+          dt,
+        );
+        updateCharacterRigPose(this.demoPedestrian, mode, dt, elapsed);
+      }
+
       // Animate customers
       updateCustomerVisuals(this.customerVisuals, dt, elapsed);
 
@@ -856,6 +933,12 @@ export class RolexGameEngine {
 
     this.trafficSystem?.dispose();
     this.trafficSystem = null;
+    if (this.demoPedestrian) {
+      disposeCharacterRig(this.demoPedestrian);
+      this.demoPedestrian = null;
+    }
+    this.characterAssets?.dispose();
+    this.characterAssets = null;
     this.district?.dispose();
     this.district = null;
 

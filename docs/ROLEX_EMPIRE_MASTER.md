@@ -84,6 +84,7 @@ Players run 60-second roadside shifts (`SHIFT_DURATION_SEC = 60`):
 | **Hero Rolex Stall** | `src/engine/StallBuilder.ts` | Implemented & Compiled | Focused strictly on the playable hero stall at `(0,0,0)`: concrete pad, timber posts, *mabati* roof, signboard, tungsten bulb, 4 exact raycast stations (`prep`, `tava`, `ingredients`, `serve`), Chef Juma, canopy + stools upgrade, 20L yellow oil jerrycan, soda crates, charcoal sack, and soft steam particles. |
 | **Asset Loader** | `src/engine/AssetManager.ts`, `public/assets/models/manifest.json` | Implemented & Compiled | Fetches `public/assets/models/manifest.json` at init, supports `GLTFLoader` + `DRACOLoader` + `Box3` `normalizeAndGround()` (`targetHeight`, `targetMaxDim`, `rotationDeg`, `offset`), tracks/disposes cached meshes and textures, and wires 44 modular asset slots across 10 subfolders (`food/`, `ingredients/`, `kitchen/`, `furniture/`, `props/`, `roads/`, `vegetation/`, `buildings/`, `vehicles/`, `characters/`) with zero-404 procedural fallbacks. |
 | **Customer System** | `src/engine/CustomerSystem.ts` | Implemented & Compiled | 5 personalities, shared geometries/materials, zero-allocation per-frame `updateCustomerVisuals()`, raycast hitbox on layer `1`. |
+| **Character Rig (Phase 3.1)** | `src/engine/CharacterRig.ts` | Implemented & Compiled | Reusable humanoid bone rig, attachment sockets, shared material/geometry bank, `SkeletonUtils.clone` GLB `AnimationMixer` support, zero-GC `idle`/`walk` kinematics, and 1 demonstration Ugandan adult male casual pedestrian (`char_ped_male_casual`). |
 | **Audio Engine** | `src/engine/AudioSystem.ts` | Implemented & Verified | Procedural sizzle, egg crack, chop, roll, cash chime, customer arrive, angry leave. |
 | **Simulation & HUD** | `src/components/GameView.tsx`, `GameHUD.tsx`, `ShopModal.tsx`, `ShiftSummaryModal.tsx` | Implemented & Verified | 50ms deterministic interval loop decoupled from React state updaters via refs; keyboard shortcuts (`Space`, `H`, `Esc`); collapsible bottom dock; shop & shift summary modals. |
 
@@ -174,6 +175,7 @@ Players run 60-second roadside shifts (`SHIFT_DURATION_SEC = 60`):
 | 2026-11-24 | **Milestone 1 — Kireka 3D Environment Implementation** | Built `DistrictManager.ts`, `EnvironmentMaterials.ts`, and `TrafficSystem.ts`; upgraded `AssetManager.ts`, `ProceduralTextures.ts`, `StallBuilder.ts`, `CustomerSystem.ts`, `RolexGameEngine.ts`, and `upgrades.ts`. Committed & pushed as `d767b3e`. |
 | 2026-11-24 | **Milestone 2 — IndexedDB Local Persistence** | Created `IndexedDbStore.ts` (`rolex_empire_db` v1 with 4 object stores), upgraded `SaveSystem.ts` with automatic `rolex_empire_save_v1` migration & write queue, added ledger types in `types/game.ts`, and wired `GameView.tsx` & `HomePage.tsx`. Committed & pushed as `1c5e96a`. |
 | 2026-11-24 | **Milestone 3 — Private Owner's Dashboard (`/owner`)** | Built `OwnerDashboardPage.tsx` (`Overview`, `Shifts`, `Orders`, `Data & Upgrades`), added `CareerArchivePayload` + `exportCareerArchive`/`importCareerArchive` in `SaveSystem.ts`, added `/owner` routing in `App.tsx`, and added navigation entry points in `HomePage.tsx` and `SiteLayout.tsx` footer. |
+| 2026-12-01 | **Milestone 2 Upgrades (Phases 1–2.2 & Phase 3.1)** | Upgraded Kireka commercial blocks (Phases 1–1.2), roadside produce stalls (Phase 2.1), Main Market Hall (Phase 2.2), and established Phase 3.1 `CharacterRig` visual foundation with 1 demonstration Ugandan adult male casual pedestrian (`char_ped_male_casual`). |
 
 ---
 
@@ -185,15 +187,17 @@ Players run 60-second roadside shifts (`SHIFT_DURATION_SEC = 60`):
 - **Implemented & Pushed (`d9efb4f`):** `public/assets/models/` drop-in GLB directory (`manifest.json`, `README.md`, 44 slots) + `AssetManager` / `StallBuilder` / `DistrictManager` / `TrafficSystem` wiring + **3D Models** tab in `OwnerDashboardPage.tsx`.
 - **Implemented & Pushed (`4522f15`):** Articulated primary Rolex Vendor (`char_vendor`) standing behind counter, live dough rolling, colored veggie chopping on board, egg cracking & whisking in stainless `kikopo` cup, colored omelette flecks on `tava`, kraft paper wrapping rotation, and toggleable `Auto` action close-up camera.
 - **Implemented (Build-Time Static Prerendering & Content Expansion):** Added `src/data/seoRoutes.ts`, `src/entry-server.tsx`, `scripts/prerender.mjs`, `hydrateRoot` support in `src/main.tsx`, SSR-safe `HomePage.tsx` / `SiteLayout.tsx` / `App.tsx`, explicit static rewrites in `vercel.json`, `Mediapartners-Google` + `Disallow: /owner` in `robots.txt`, and expanded factual content + `IndexedDB` privacy disclosure across all 5 informational pages.
-- **Deferred:** Supabase, authentication, RLS, cloud sync (explicitly out of scope unless requested later). Post-review AdSense interstitial/shift-end evaluation kept paused until Google AdSense review completes.
+- **Implemented (Kireka Visual Upgrades & Phase 3.1 Character Rig):** Upgraded Kireka commercial shopfronts, roadside produce stalls, and Kireka Main Market Hall; created `src/engine/CharacterRig.ts` + `char_ped_male_casual` GLB/procedural slot (`SkeletonUtils.clone`) and placed 1 demonstration adult male casual pedestrian on the frontage pavers.
+- **Deferred:** Supabase, authentication, RLS, cloud sync (explicitly out of scope unless requested later). Post-review AdSense interstitial/shift-end evaluation kept paused until Google AdSense review completes. Phase 3.2 character rollout awaits Phase 3.1 visual approval.
 
 ---
 
 ## 14. Current Priority & Immediate Next Tasks
 
-1. Deploy the static prerender build to Vercel and verify live responses without JavaScript across `/`, `/how-to-play`, `/about`, `/privacy-policy`, `/contact`, `/play`, `/ads.txt`, `/robots.txt`, and `/sitemap.xml`.
-2. Drop collected `.glb` files into `public/assets/models/<folder>/`, set `"enabled": true` in `public/assets/models/manifest.json`, and inspect them on `/play` and `/owner` -> **3D Models**.
-3. Keep AdSense configuration untouched until review completes, and keep Supabase / cloud synchronization deferred until explicitly authorized.
+1. Visually inspect the Phase 3.1 demonstration adult male pedestrian live in `/play` (`idle` and `walk`) before proceeding to Phase 3.2 pedestrian/NPC rollout.
+2. Deploy the static prerender build to Vercel and verify live responses without JavaScript across `/`, `/how-to-play`, `/about`, `/privacy-policy`, `/contact`, `/play`, `/ads.txt`, `/robots.txt`, and `/sitemap.xml`.
+3. Drop collected `.glb` files into `public/assets/models/<folder>/`, set `"enabled": true` in `public/assets/models/manifest.json`, and inspect them on `/play` and `/owner` -> **3D Models**.
+4. Keep AdSense configuration untouched until review completes, and keep Supabase / cloud synchronization deferred until explicitly authorized.
 
 ---
 

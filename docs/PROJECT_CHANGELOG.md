@@ -6,6 +6,21 @@ All notable planning, research, architecture, asset, and code changes for **ROLE
 
 ---
 
+## [2026-12-01 (Phase 3.1)] — Human Character Visual Foundation (`CharacterRig` & Demonstration Male Pedestrian)
+
+- **Milestone / Task:** ROLEX EMPIRE — Phase 3.1: Human Character Visual Foundation (Approved Single-Character Prototype)
+- **What Changed:**
+  - Created `src/engine/CharacterRig.ts`: standardized reusable humanoid bone hierarchy (`Hips` through `Head`, arms/hands, legs/feet), attachment sockets (`HeadSocket`, `ChestSocket`, `BackSocket`, `LeftWristSocket`, `LeftHandSocket`, `RightHandSocket`), shared `CharacterAssetBank`, procedural `idle`/`walk` quaternion-blended kinematics (zero per-frame allocations), and unified `THREE.AnimationMixer` support (`resolveCharacterRigHandle`) for future rigged `.glb` upgrades.
+  - Built **ONE** realistic-stylized Ugandan adult male casual pedestrian (`buildUgandanMalePedestrianRig`, `~1.76m` grounded at `y = 0`) with sculpted facial anatomy (brow, orbital recesses, cheekbones, jaw, almond eyes, nose bridge/nostrils, lips, ears), coiled Afro fade + trimmed beard, layered navy 3-button henley + open olive-charcoal collared overshirt with chest pockets & rolled cuffs, sculpted 5-part hands, left-wrist digital watch, shoulder-slung black backpack, charcoal cargo trousers, and laced high-top sneakers.
+  - Added 6 lightweight procedural character textures (`charSkinDetail`, `charHairCoils`, `charFabricOvershirt`, `charFabricHenley`, `charFabricCargo`, `charSneakerCanvas`) in `src/engine/ProceduralTextures.ts`.
+  - Upgraded `src/engine/AssetManager.ts` to use `SkeletonUtils.clone` (preserving `userData.animations` across cache hits) and registered `char_ped_male_casual` in both `AssetManager.ts` and `public/assets/models/manifest.json` (`enabled: false`, `targetHeight: 1.76`).
+  - Placed **only this one demonstration character** in `src/engine/RolexGameEngine.ts` on the Kireka frontage paver sidewalk (`X = 2.05..3.25, Y = 0.018, Z = 1.88`) alternating naturally between `idle` and `walk` poses, preserving all existing NPCs (`TrafficSystem`, `CustomerSystem`, `char_vendor`, `char_assistant_juma`), Kireka buildings/stalls/market hall, gameplay loops, and protected AdSense/site files.
+- **Files / Systems Affected:** `src/engine/{CharacterRig.ts,ProceduralTextures.ts,AssetManager.ts,RolexGameEngine.ts}`, `public/assets/models/manifest.json`, `docs/{PROJECT_CHANGELOG.md,ROLEX_EMPIRE_MASTER.md,milestones/2026-12-01-character-rig-phase-3-1.md}`.
+- **What Was Tested:** Final `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build` + SSR + prerender); no headless browser binary in container for automated screenshots.
+- **Next Recommended Action:** Review the single demonstration adult male pedestrian live in `/play` (both `idle` and `walk`) before authorizing Phase 3.2 rollout across additional pedestrians, customers, and stall NPCs.
+
+---
+
 ## [2026-11-29 (Update 8)] — Build-Time Static Prerendering, Content Expansion & Vercel Routing
 
 - **Milestone / Task:** AdSense Readiness & Crawler Accessibility — Static Prerendering + Authentic Editorial Content + Vercel/Crawler Verification

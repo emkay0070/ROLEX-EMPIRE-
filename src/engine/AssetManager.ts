@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { AssetCategory } from '../types/game';
 
 export const DEFAULT_MODELS_MANIFEST_URL = '/assets/models/manifest.json';
@@ -121,6 +122,7 @@ export class AssetManager {
       { id: 'char_vendor', category: 'characters', folder: 'characters' },
       { id: 'char_customer', category: 'characters', folder: 'characters' },
       { id: 'char_assistant_juma', category: 'characters', folder: 'characters' },
+      { id: 'char_ped_male_casual', category: 'characters', folder: 'characters' },
       // Kireka Buildings
       { id: 'bldg_kampala_shopfront', category: 'buildings', folder: 'buildings' },
       { id: 'kireka_shop_building_a', category: 'buildings', folder: 'buildings' },
@@ -296,15 +298,24 @@ export class AssetManager {
   ): Promise<THREE.Object3D> {
     const cached = this.modelCache.get(id);
     if (cached) {
-      return cached.clone(true);
+      const cloned = SkeletonUtils.clone(cached);
+      if (cached.userData.animations) {
+        cloned.userData.animations = cached.userData.animations;
+      }
+      if (cached.userData.isExternalGlb) {
+        cloned.userData.isExternalGlb = true;
+      }
+      return cloned;
     }
 
     const descriptor = this.registry.get(id);
     if (descriptor?.glbUrl && descriptor.enabled === true) {
       try {
-        const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => {
-          this.gltfLoader.load(descriptor.glbUrl!, resolve, undefined, reject);
-        });
+        const gltf = await new Promise<{ scene: THREE.Group; animations?: THREE.AnimationClip[] }>(
+          (resolve, reject) => {
+            this.gltfLoader.load(descriptor.glbUrl!, resolve, undefined, reject);
+          },
+        );
         const root = new THREE.Group();
         root.name = `glb_${id}`;
         const model = gltf.scene;
@@ -319,8 +330,17 @@ export class AssetManager {
           offset: descriptor.offset,
         });
         root.add(model);
+        if (Array.isArray(gltf.animations) && gltf.animations.length > 0) {
+          root.userData.animations = gltf.animations;
+        }
+        root.userData.isExternalGlb = true;
         this.modelCache.set(id, root);
-        return root.clone(true);
+        const cloned = SkeletonUtils.clone(root);
+        if (root.userData.animations) {
+          cloned.userData.animations = root.userData.animations;
+        }
+        cloned.userData.isExternalGlb = true;
+        return cloned;
       } catch (err) {
         console.warn(`[AssetManager] Failed loading ${id} (${descriptor.glbUrl}), using procedural fallback.`, err);
       }
@@ -328,7 +348,7 @@ export class AssetManager {
 
     const built = proceduralFallback();
     this.modelCache.set(id, built);
-    return built.clone(true);
+    return SkeletonUtils.clone(built);
   }
 
   public trackTexture(tex: THREE.Texture): THREE.Texture {
